@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">coracao-goiano</string>
+    <string name="title_activity_main">coracao-goiano</string>
+    <string name="package_name">coracao.goiano</string>
+    <string name="custom_url_scheme">coracao.goiano</string>
+</resources>

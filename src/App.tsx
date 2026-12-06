@@ -2,14 +2,12 @@ import { IonApp, IonIcon, setupIonicReact } from '@ionic/react';
 import {
   arrowBackOutline,
   arrowForwardOutline,
-  briefcaseOutline,
   checkmarkCircleOutline,
   checkmarkOutline,
   closeOutline,
   gridOutline,
   heartOutline,
   locationOutline,
-  mailOutline,
   chatbubbleEllipsesOutline,
   personOutline,
   refreshOutline,
@@ -18,22 +16,20 @@ import {
   sparklesOutline,
   starOutline,
   trophyOutline,
-  logOutOutline,
   cameraOutline,
   cloudUploadOutline,
-  lockClosedOutline,
   flagOutline,
   barChartOutline,
-  pencilOutline,
   settingsOutline,
   searchOutline,
+  peopleOutline,
 } from 'ionicons/icons';
 import React, { useMemo, useState } from 'react';
 import './App.css';
 import '@ionic/react/css/core.css';
 
 setupIonicReact();
-type Screen = 'discover' | 'universities' | 'matches' | 'chat' | 'profile' | 'admin' | 'login' | 'signup';
+type Screen = 'discover' | 'universities' | 'groups' | 'matches' | 'chat' | 'profile' | 'admin' | 'signup';
 type Profile = {
   name: string;
   age: number;
@@ -45,16 +41,30 @@ type Profile = {
   bio: string;
   image: string;
   match: number;
+  gender: string;
+  orientation: string;
 };
-type LocalUser = { name: string; email: string; password: string };
 type SignupForm = {
   name: string;
-  email: string;
-  password: string;
   birthday: string;
   city: string;
   state: string;
   neighborhood: string;
+};
+type UniversityMember = { name: string; age: number; course: string; image: string };
+type GroupCategory = 'Faculdade' | 'Cristão' | 'Esportes' | 'Cultura e lazer';
+type Group = { id: string; name: string; category: GroupCategory; description: string; members: string[] };
+type RegisteredProfile = {
+  name: string;
+  age: number;
+  city: string;
+  neighborhood: string;
+  gender: string;
+  orientation: string;
+  university: string;
+  ageMin: number;
+  ageMax: number;
+  lookingFor: string[];
 };
 
 const profileImages = {
@@ -77,6 +87,8 @@ const discoverProfiles: Profile[] = [
     bio: 'Nutricionista fitness que também ama um pão de queijo. Equilíbrio é tudo! Procuro alguém para compartilhar bons momentos.',
     image: profileImages.julia,
     match: 53,
+    gender: 'Mulher',
+    orientation: 'Heterossexual',
   },
   {
     name: 'Mateus Ribeiro',
@@ -89,16 +101,102 @@ const discoverProfiles: Profile[] = [
     bio: 'Apaixonado por música ao vivo, trilhas e um bom café. Sempre pronto para conhecer um lugar novo em Goiás.',
     image: profileImages.mateus,
     match: 82,
+    gender: 'Homem',
+    orientation: 'Heterossexual',
   },
 ];
 
-const universities = [
-  { name: 'Universidade Federal de Goiás (UFG)', hearts: '3 corações cadastrados' },
-  { name: 'Universidade Estadual de Goiás (UEG)', hearts: '1 coração cadastrado' },
-  { name: 'Pontifícia Universidade Católica de Goiás (PUC Goiás)', hearts: '1 coração cadastrado' },
-  { name: 'Instituto Federal de Goiás (IFG)', hearts: '1 coração cadastrado' },
-  { name: 'Universidade Salgado de Oliveira (UNIVERSO)', hearts: '2 corações cadastrados' },
+const universities: { name: string; members: UniversityMember[] }[] = [
+  {
+    name: 'Universidade Federal de Goiás (UFG)',
+    members: [
+      { name: 'Marina Alves', age: 22, course: 'Medicina', image: profileImages.julia },
+      { name: 'Rafael Costa', age: 24, course: 'Engenharia', image: profileImages.antonio },
+      { name: 'Camila Rocha', age: 21, course: 'Direito', image: profileImages.beatriz },
+      { name: 'Pedro Lima', age: 23, course: 'História', image: profileImages.mateus },
+    ],
+  },
+  {
+    name: 'Universidade Estadual de Goiás (UEG)',
+    members: [
+      { name: 'Luana Mendes', age: 20, course: 'Enfermagem', image: profileImages.beatriz },
+      { name: 'Bruno Martins', age: 25, course: 'Educação Física', image: profileImages.lucas },
+      { name: 'Isabela Souza', age: 22, course: 'Pedagogia', image: profileImages.julia },
+      { name: 'Caio Oliveira', age: 21, course: 'Agronomia', image: profileImages.antonio },
+    ],
+  },
+  {
+    name: 'Pontifícia Universidade Católica de Goiás (PUC Goiás)',
+    members: [
+      { name: 'Ana Clara Reis', age: 23, course: 'Psicologia', image: profileImages.beatriz },
+      { name: 'Gabriel Nunes', age: 22, course: 'Arquitetura', image: profileImages.mateus },
+      { name: 'Sofia Ribeiro', age: 20, course: 'Jornalismo', image: profileImages.julia },
+      { name: 'Vitor Almeida', age: 24, course: 'Administração', image: profileImages.lucas },
+    ],
+  },
+  {
+    name: 'Instituto Federal de Goiás (IFG)',
+    members: [
+      { name: 'Bianca Freitas', age: 21, course: 'Design', image: profileImages.julia },
+      { name: 'Enzo Carvalho', age: 23, course: 'Sistemas de Informação', image: profileImages.antonio },
+      { name: 'Lívia Cardoso', age: 22, course: 'Química', image: profileImages.beatriz },
+      { name: 'Davi Ferreira', age: 20, course: 'Mecânica', image: profileImages.mateus },
+    ],
+  },
+  {
+    name: 'Universidade Salgado de Oliveira (UNIVERSO)',
+    members: [
+      { name: 'Helena Barros', age: 24, course: 'Fisioterapia', image: profileImages.beatriz },
+      { name: 'Miguel Santos', age: 22, course: 'Direito', image: profileImages.lucas },
+      { name: 'Vitória Campos', age: 21, course: 'Nutrição', image: profileImages.julia },
+      { name: 'André Moreira', age: 25, course: 'Psicologia', image: profileImages.antonio },
+    ],
+  },
 ];
+
+const groupCategories = ['Todos', 'Faculdade', 'Cristão', 'Esportes', 'Cultura e lazer'];
+const creatableGroupCategories: GroupCategory[] = ['Faculdade', 'Cristão', 'Esportes', 'Cultura e lazer'];
+const demoGroups: Group[] = [
+  {
+    id: 'ufg',
+    name: 'Universitários da UFG',
+    category: 'Faculdade',
+    description: 'Estudantes da UFG para conversar, estudar e se conhecer.',
+    members: ['Marina Alves', 'Rafael Costa', 'Camila Rocha', 'Pedro Lima'],
+  },
+  {
+    id: 'universitarios-go',
+    name: 'Universitários de Goiás',
+    category: 'Faculdade',
+    description: 'Encontre pessoas que também estão vivendo a vida acadêmica.',
+    members: ['Luana Mendes', 'Ana Clara Reis', 'Enzo Carvalho', 'Helena Barros'],
+  },
+  {
+    id: 'fe',
+    name: 'Fé e boas conversas',
+    category: 'Cristão',
+    description: 'Um espaço acolhedor para pessoas cristãs se conhecerem.',
+    members: ['Isabela Souza', 'Gabriel Nunes', 'Bianca Freitas', 'Miguel Santos'],
+  },
+  {
+    id: 'esporte',
+    name: 'Esporte e movimento',
+    category: 'Esportes',
+    description: 'Para quem curte atividade física, trilhas e vida ao ar livre.',
+    members: ['Bruno Martins', 'Caio Oliveira', 'Vitor Almeida', 'Vitória Campos'],
+  },
+];
+
+const sexualGroupContent =
+  /\b(?:sexo|sexual|sensual|erot\w*|nude\w*|porn\w*|fetiche\w*|bdsm|transar|putaria|striptease|prostitui\w*|escort|onlyfans|swing)\b|\bconteudo\s+(?:para\s+)?adult\w*\b|(?:^|\s)(?:\+18|18\+)(?:\s|$)/;
+
+function containsSexualGroupContent(value: string) {
+  const normalized = value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  return sexualGroupContent.test(normalized);
+}
 
 const interests = [
   'Música',
@@ -152,6 +250,59 @@ const genders = [
   'Prefiro não informar',
 ];
 const orientations = ['Heterossexual', 'Lésbica', 'Gay', 'Bissexual', 'Pansexual', 'Assexual', 'Prefiro não informar'];
+const datingPreferences = ['Mulheres', 'Homens', 'Pessoas não binárias', 'Todas as pessoas'];
+const dailyLikeLimit = 30;
+const likesDateKey = 'coracao-goiano.likes-date';
+const likesCountKey = 'coracao-goiano.likes-count';
+const profileStorageKey = 'coracao-goiano.profile';
+
+function localDateKey() {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function readLikesToday() {
+  if (window.localStorage.getItem(likesDateKey) !== localDateKey()) return 0;
+  const count = Number(window.localStorage.getItem(likesCountKey));
+  return Number.isInteger(count) && count >= 0 ? Math.min(count, dailyLikeLimit) : 0;
+}
+
+function readRegisteredProfile(): RegisteredProfile | null {
+  const saved = window.localStorage.getItem(profileStorageKey);
+  if (!saved) return null;
+  try {
+    const profile: unknown = JSON.parse(saved);
+    if (
+      typeof profile === 'object' &&
+      profile !== null &&
+      'name' in profile &&
+      typeof profile.name === 'string' &&
+      'age' in profile &&
+      typeof profile.age === 'number' &&
+      'city' in profile &&
+      typeof profile.city === 'string' &&
+      'gender' in profile &&
+      typeof profile.gender === 'string' &&
+      'orientation' in profile &&
+      typeof profile.orientation === 'string' &&
+      'university' in profile &&
+      typeof profile.university === 'string' &&
+      'ageMin' in profile &&
+      typeof profile.ageMin === 'number' &&
+      'ageMax' in profile &&
+      typeof profile.ageMax === 'number' &&
+      'lookingFor' in profile &&
+      Array.isArray(profile.lookingFor)
+    ) {
+      return profile as RegisteredProfile;
+    }
+    console.error('O perfil salvo localmente está em um formato inválido.');
+    return null;
+  } catch (error) {
+    console.error('Não foi possível ler o perfil salvo localmente.', error);
+    return null;
+  }
+}
 const educationLevels = [
   'Ensino Fundamental',
   'Ensino Médio',
@@ -218,33 +369,97 @@ const App: React.FC = () => {
   const [signupStep, setSignupStep] = useState(1);
   const [signupForm, setSignupForm] = useState<SignupForm>({
     name: '',
-    email: '',
-    password: '',
     birthday: '',
     city: 'Goiânia',
     state: 'GO',
     neighborhood: '',
   });
-  const [users, setUsers] = useState<LocalUser[]>([]);
-  const [loginForm, setLoginForm] = useState({ email: '', password: '' });
-  const [sessionName, setSessionName] = useState('Antonio');
+  const [registeredProfile, setRegisteredProfile] = useState<RegisteredProfile | null>(() => readRegisteredProfile());
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string[]>>({});
+  const [ageRange, setAgeRange] = useState({ min: 18, max: 60 });
+  const [signupUniversity, setSignupUniversity] = useState('');
+  const [likesToday, setLikesToday] = useState(() => readLikesToday());
+  const [selectedUniversity, setSelectedUniversity] = useState<string | null>(null);
+  const [groupCategory, setGroupCategory] = useState('Todos');
+  const [createdGroups, setCreatedGroups] = useState<Group[]>([]);
+  const [groupForm, setGroupForm] = useState({
+    name: '',
+    category: 'Faculdade' as GroupCategory,
+    description: '',
+  });
+  const [groupRulesAccepted, setGroupRulesAccepted] = useState(false);
+  const [joinedGroups, setJoinedGroups] = useState<string[]>([]);
   const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
   const [toast, setToast] = useState('');
-  const [profileEditing, setProfileEditing] = useState(false);
   const [showPremium, setShowPremium] = useState(false);
   const [approved, setApproved] = useState(false);
-  const [backgroundDeclaration, setBackgroundDeclaration] = useState(false);
 
-  const currentProfile = discoverProfiles[activeProfile % discoverProfiles.length];
+  const profilesForDiscovery = useMemo(() => {
+    if (!registeredProfile) return discoverProfiles;
+    return discoverProfiles.filter((profile) => {
+      const ageMatches = profile.age >= registeredProfile.ageMin && profile.age <= registeredProfile.ageMax;
+      const genderMatches =
+        registeredProfile.lookingFor.length === 0 ||
+        registeredProfile.lookingFor.includes('Todas as pessoas') ||
+        registeredProfile.lookingFor.some(
+          (preference) =>
+            (preference === 'Mulheres' && ['Mulher', 'Mulher trans'].includes(profile.gender)) ||
+            (preference === 'Homens' && ['Homem', 'Homem trans'].includes(profile.gender)) ||
+            (preference === 'Pessoas não binárias' && profile.gender === 'Pessoa não binária'),
+        );
+      return ageMatches && genderMatches;
+    });
+  }, [registeredProfile]);
+  const currentProfile = profilesForDiscovery.length
+    ? profilesForDiscovery[activeProfile % profilesForDiscovery.length]
+    : null;
   const filteredUniversities = useMemo(
     () => universities.filter((university) => university.name.toLowerCase().includes(search.toLowerCase())),
     [search],
+  );
+  const visibleGroups = useMemo(
+    () =>
+      [...createdGroups, ...demoGroups].filter(
+        (group) => groupCategory === 'Todos' || group.category === groupCategory,
+      ),
+    [createdGroups, groupCategory],
   );
 
   const notify = (text: string) => {
     setToast(text);
     window.setTimeout(() => setToast(''), 2600);
+  };
+
+  const createGroup = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = groupForm.name.trim();
+    const description = groupForm.description.trim();
+    if (!name || !description) {
+      notify('Informe o nome e a descrição do grupo.');
+      return;
+    }
+    if (!groupRulesAccepted) {
+      notify('Confirme as regras da comunidade para criar o grupo.');
+      return;
+    }
+    if (containsSexualGroupContent(`${name} ${description}`)) {
+      notify('Grupos de cunho sexual são proibidos. Remova esse conteúdo para criar o grupo.');
+      return;
+    }
+
+    const group: Group = {
+      id: `custom-${Date.now()}-${createdGroups.length}`,
+      name,
+      category: groupForm.category,
+      description,
+      members: [registeredProfile?.name ?? 'Você'],
+    };
+    setCreatedGroups((current) => [group, ...current]);
+    setJoinedGroups((current) => [...current, group.id]);
+    setGroupCategory(group.category);
+    setGroupForm({ name: '', category: 'Faculdade', description: '' });
+    setGroupRulesAccepted(false);
+    notify('Grupo criado! Ele ficará disponível nesta sessão.');
   };
 
   const toggleOption = (group: string, value: string) => {
@@ -255,6 +470,10 @@ const App: React.FC = () => {
         [group]: current.includes(value) ? current.filter((item) => item !== value) : [...current, value],
       };
     });
+  };
+
+  const selectSingleOption = (group: string, value: string) => {
+    setSelectedOptions((options) => ({ ...options, [group]: [value] }));
   };
 
   const openChat = (name: string) => {
@@ -275,42 +494,61 @@ const App: React.FC = () => {
   };
 
   const registerAccount = () => {
-    if (!signupForm.name.trim() || !signupForm.email.trim() || !signupForm.birthday || signupForm.password.length < 6) {
-      notify('Preencha nome, data de nascimento, e-mail válido e senha de pelo menos 6 caracteres.');
+    if (!signupForm.name.trim() || !signupForm.birthday) {
+      notify('Informe seu nome e data de nascimento para concluir o cadastro.');
       setSignupStep(1);
       return;
     }
-    if (users.some((user) => user.email.toLowerCase() === signupForm.email.trim().toLowerCase())) {
-      notify('Este e-mail já foi cadastrado nesta sessão. Entre com sua conta.');
-      setLoginForm({ email: signupForm.email.trim(), password: '' });
-      goTo('login');
+    const birthday = new Date(`${signupForm.birthday}T00:00:00`);
+    const today = new Date();
+    let age = today.getFullYear() - birthday.getFullYear();
+    if (today < new Date(today.getFullYear(), birthday.getMonth(), birthday.getDate())) age -= 1;
+    if (!Number.isFinite(birthday.getTime()) || age < 18) {
+      notify('O cadastro é permitido somente para maiores de 18 anos.');
+      setSignupStep(1);
       return;
     }
-    const newUser = { ...signupForm, name: signupForm.name.trim(), email: signupForm.email.trim() };
-    setUsers((current) => [...current, newUser]);
-    setSessionName(newUser.name);
-    setLoginForm({ email: '', password: '' });
-    goTo('discover');
-    notify('Cadastro concluído! Bem-vindo(a) ao Coração Goiano.');
-  };
-
-  const loginAccount = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const matchedUser = users.find(
-      (user) =>
-        user.email.toLowerCase() === loginForm.email.trim().toLowerCase() && user.password === loginForm.password,
-    );
-    if (!matchedUser) {
-      notify('E-mail ou senha incorretos. Se ainda não tem conta, toque em “Criar agora”.');
+    const profile: RegisteredProfile = {
+      name: signupForm.name.trim(),
+      age,
+      city: `${signupForm.city}, ${signupForm.state}`,
+      neighborhood: signupForm.neighborhood.trim(),
+      gender: selectedOptions.gender?.[0] ?? 'Prefiro não informar',
+      orientation: selectedOptions.orientation?.[0] ?? 'Prefiro não informar',
+      university: signupUniversity,
+      ageMin: ageRange.min,
+      ageMax: ageRange.max,
+      lookingFor: selectedOptions.lookingFor ?? [],
+    };
+    try {
+      window.localStorage.setItem(profileStorageKey, JSON.stringify(profile));
+    } catch (error) {
+      console.error('Não foi possível salvar o cadastro neste dispositivo.', error);
+      notify('Não foi possível salvar o cadastro neste dispositivo. Verifique o espaço disponível e tente novamente.');
       return;
     }
-    setSessionName(matchedUser.name);
+    setRegisteredProfile(profile);
     goTo('discover');
-    notify(`Bem-vindo(a) de volta, ${matchedUser.name}!`);
+    notify('Cadastro salvo neste dispositivo. Não é necessário fazer login.');
   };
 
   const chooseProfileAction = (action: 'like' | 'skip' | 'super') => {
+    if (!currentProfile) return;
     if (action !== 'skip') {
+      if (likesToday >= dailyLikeLimit) {
+        notify('Você chegou ao limite de 30 curtidas de hoje. Tente novamente amanhã.');
+        return;
+      }
+      const nextLikeCount = likesToday + 1;
+      try {
+        window.localStorage.setItem(likesDateKey, localDateKey());
+        window.localStorage.setItem(likesCountKey, String(nextLikeCount));
+      } catch (error) {
+        console.error('Não foi possível salvar o limite diário de curtidas.', error);
+        notify('Não foi possível registrar a curtida. Verifique o armazenamento do navegador e tente novamente.');
+        return;
+      }
+      setLikesToday(nextLikeCount);
       if (action === 'like' && currentProfile.name === 'Júlia Fernandes') {
         setMatches((current) =>
           current.some((match) => match.name === currentProfile.name)
@@ -325,16 +563,12 @@ const App: React.FC = () => {
     setActiveProfile((index) => index + 1);
   };
 
-  const uploadImages = (files: FileList | null, kind: 'photos' | 'documents') => {
+  const uploadImages = (files: FileList | null) => {
     if (!files?.length) return;
-    if (kind === 'photos') {
-      const next = Array.from(files)
-        .slice(0, 6 - photoPreviews.length)
-        .map((file) => URL.createObjectURL(file));
-      setPhotoPreviews((current) => [...current, ...next]);
-    } else {
-      notify(`${files.length} arquivo(s) anexado(s).`);
-    }
+    const next = Array.from(files)
+      .slice(0, 6 - photoPreviews.length)
+      .map((file) => URL.createObjectURL(file));
+    setPhotoPreviews((current) => [...current, ...next]);
   };
 
   const goTo = (target: Screen) => {
@@ -348,42 +582,71 @@ const App: React.FC = () => {
       <header className="brand-header">
         <div className="brand-title">Coração Goiano</div>
         <p>O amor pode estar logo ali, em Goiás. 🌿 🧡</p>
-        <span className="daily-limit">30 corações restantes hoje</span>
+        <span className="daily-limit">
+          {dailyLikeLimit - likesToday} de {dailyLikeLimit} curtidas restantes hoje
+        </span>
+        {!registeredProfile && (
+          <button className="create-profile-link" onClick={() => goTo('signup')}>
+            Criar meu perfil
+          </button>
+        )}
       </header>
-      <article className="discover-card">
-        <img src={currentProfile.image} alt={`Foto de ${currentProfile.name}`} />
-        <div className="match-pill">💗 {currentProfile.match}%</div>
-        <div className="discover-info">
-          <h1>
-            {currentProfile.name} <span>{currentProfile.age}</span>
-          </h1>
-          <p>
-            <Icon icon={locationOutline} /> {currentProfile.city}
-          </p>
-          <div className="profile-tags">
-            <span>💼 {currentProfile.job}</span>
-            <span>🕊️ {currentProfile.religion}</span>
-            <span>♙ {currentProfile.goal}</span>
+      {currentProfile ? (
+        <article className="discover-card">
+          <img src={currentProfile.image} alt={`Foto de ${currentProfile.name}`} />
+          <div className="match-pill">💗 {currentProfile.match}%</div>
+          <div className="discover-info">
+            <h1>
+              {currentProfile.name} <span>{currentProfile.age}</span>
+            </h1>
+            <p>
+              <Icon icon={locationOutline} /> {currentProfile.city}
+            </p>
+            <div className="profile-tags">
+              <span>💼 {currentProfile.job}</span>
+              <span>🕊️ {currentProfile.religion}</span>
+              <span>♙ {currentProfile.goal}</span>
+            </div>
+            <p className="discover-bio">{currentProfile.bio}</p>
           </div>
-          <p className="discover-bio">{currentProfile.bio}</p>
+          <div className="photo-count">1 / 4</div>
+        </article>
+      ) : (
+        <div className="empty-state discovery-empty">
+          Nenhum perfil encontrado com essas preferências. Ajuste a faixa etária ou quem deseja conhecer no cadastro.
         </div>
-        <div className="photo-count">1 / 4</div>
-      </article>
+      )}
       <div className="action-row" aria-label="Ações do perfil">
         <button
           className="round-action rewind"
           aria-label="Ver novamente"
           onClick={() => setActiveProfile((index) => Math.max(index - 1, 0))}
+          disabled={!currentProfile}
         >
           <Icon icon={refreshOutline} />
         </button>
-        <button className="round-action skip" aria-label="Passar perfil" onClick={() => chooseProfileAction('skip')}>
+        <button
+          className="round-action skip"
+          aria-label="Passar perfil"
+          onClick={() => chooseProfileAction('skip')}
+          disabled={!currentProfile}
+        >
           <Icon icon={closeOutline} />
         </button>
-        <button className="round-action super" aria-label="Supercurtir" onClick={() => chooseProfileAction('super')}>
+        <button
+          className="round-action super"
+          aria-label="Supercurtir"
+          onClick={() => chooseProfileAction('super')}
+          disabled={!currentProfile}
+        >
           <Icon icon={starOutline} />
         </button>
-        <button className="round-action like" aria-label="Curtir perfil" onClick={() => chooseProfileAction('like')}>
+        <button
+          className="round-action like"
+          aria-label="Curtir perfil"
+          onClick={() => chooseProfileAction('like')}
+          disabled={!currentProfile}
+        >
           <Icon icon={heartOutline} />
         </button>
       </div>
@@ -409,24 +672,154 @@ const App: React.FC = () => {
           aria-label="Buscar universidade"
         />
       </label>
-      <div className="university-list">
-        {filteredUniversities.map((university) => (
-          <button
-            className="university-card"
-            key={university.name}
-            onClick={() => notify(`Mostrando estudantes de ${university.name.split(' (')[0]}`)}
+      {selectedUniversity ? (
+        <section className="directory-detail">
+          <button className="directory-back" onClick={() => setSelectedUniversity(null)}>
+            <Icon icon={arrowBackOutline} /> Todas as universidades
+          </button>
+          <h2>{selectedUniversity}</h2>
+          <p className="directory-note">Perfis demonstrativos para visualizar como a comunidade pode aparecer.</p>
+          <div className="member-list">
+            {universities
+              .find((university) => university.name === selectedUniversity)
+              ?.members.map((member) => (
+                <article className="member-card" key={member.name}>
+                  <img src={member.image} alt="" />
+                  <span>
+                    <strong>
+                      {member.name}, {member.age}
+                    </strong>
+                    <small>{member.course}</small>
+                  </span>
+                </article>
+              ))}
+          </div>
+        </section>
+      ) : (
+        <div className="university-list">
+          {filteredUniversities.map((university) => (
+            <button
+              className="university-card"
+              key={university.name}
+              onClick={() => setSelectedUniversity(university.name)}
+            >
+              <span className="university-icon">
+                <Icon icon={schoolOutline} />
+              </span>
+              <span>
+                <strong>{university.name}</strong>
+                <small>{university.members.length} perfis demonstrativos</small>
+              </span>
+              <Icon icon={arrowForwardOutline} className="university-arrow" />
+            </button>
+          ))}
+          {!filteredUniversities.length && <div className="empty-search">Nenhuma universidade encontrada.</div>}
+        </div>
+      )}
+    </div>
+  );
+
+  const renderGroups = () => (
+    <div className="page groups-page">
+      <header className="section-heading">
+        <h1>Grupos para se conectar</h1>
+        <p>Encontre pessoas por interesses em comum.</p>
+      </header>
+      <form className="group-create-form" onSubmit={createGroup}>
+        <h2>Criar um grupo</h2>
+        <label>
+          Nome do grupo
+          <input
+            value={groupForm.name}
+            onChange={(event) => setGroupForm((current) => ({ ...current, name: event.target.value }))}
+            placeholder="Ex.: Trilhas em Goiânia"
+            maxLength={60}
+            required
+          />
+        </label>
+        <label>
+          Categoria
+          <select
+            value={groupForm.category}
+            onChange={(event) => {
+              const category = creatableGroupCategories.find((item) => item === event.target.value);
+              if (category) setGroupForm((current) => ({ ...current, category }));
+            }}
           >
-            <span className="university-icon">
-              <Icon icon={schoolOutline} />
-            </span>
-            <span>
-              <strong>{university.name}</strong>
-              <small>{university.hearts}</small>
-            </span>
-            <Icon icon={arrowForwardOutline} className="university-arrow" />
+            {creatableGroupCategories.map((category) => (
+              <option key={category}>{category}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Descrição
+          <textarea
+            value={groupForm.description}
+            onChange={(event) => setGroupForm((current) => ({ ...current, description: event.target.value }))}
+            placeholder="Explique o objetivo e as regras do grupo."
+            maxLength={300}
+            rows={3}
+            required
+          />
+        </label>
+        <label className="group-rules">
+          <input
+            type="checkbox"
+            checked={groupRulesAccepted}
+            onChange={(event) => setGroupRulesAccepted(event.target.checked)}
+            required
+          />
+          <span>Confirmo que o grupo não tem conteúdo sexual. Grupos de cunho sexual são proibidos.</span>
+        </label>
+        <button className="primary-button group-create-button" type="submit">
+          Criar grupo
+        </button>
+      </form>
+      <div className="group-filters" aria-label="Filtrar grupos">
+        {groupCategories.map((category) => (
+          <button
+            className={groupCategory === category ? 'active' : ''}
+            key={category}
+            onClick={() => setGroupCategory(category)}
+            aria-pressed={groupCategory === category}
+          >
+            {category}
           </button>
         ))}
-        {!filteredUniversities.length && <div className="empty-search">Nenhuma universidade encontrada.</div>}
+      </div>
+      <div className="group-list">
+        {visibleGroups.map((group) => (
+          <article className="group-card" key={group.id}>
+            <div className="group-card-heading">
+              <span className="group-icon">
+                <Icon icon={peopleOutline} />
+              </span>
+              <span className="group-category">{group.category}</span>
+            </div>
+            <h2>{group.name}</h2>
+            <p>{group.description}</p>
+            <strong className="group-member-count">
+              {group.members.length} {group.id.startsWith('custom-') ? 'participantes' : 'perfis demonstrativos'}
+            </strong>
+            <ul>
+              {group.members.map((member) => (
+                <li key={member}>{member}</li>
+              ))}
+            </ul>
+            <button
+              className={`primary-button group-join ${joinedGroups.includes(group.id) ? 'joined' : ''}`}
+              onClick={() =>
+                setJoinedGroups((current) =>
+                  current.includes(group.id)
+                    ? current.filter((groupId) => groupId !== group.id)
+                    : [...current, group.id],
+                )
+              }
+            >
+              {joinedGroups.includes(group.id) ? 'Sair do grupo' : 'Participar do grupo'}
+            </button>
+          </article>
+        ))}
       </div>
     </div>
   );
@@ -529,76 +922,46 @@ const App: React.FC = () => {
 
   const renderProfile = () => (
     <div className="page profile-page">
-      <div className="profile-cover" />
-      <img className="profile-avatar" src={profileImages.antonio} alt="Foto de Antonio" />
-      <div className="profile-intro">
-        <h1>
-          {sessionName} <Icon icon={checkmarkCircleOutline} />
-        </h1>
-        <p>19 anos · Goiânia, Goiás</p>
-      </div>
-      <div className="info-card verification-card">
-        <strong>
-          <Icon icon={shieldCheckmarkOutline} /> Verificação
-        </strong>
-        <p>
-          <span className="verified-dot" /> Identidade Verificada
-        </p>
-      </div>
-      <div className="info-card">
-        <strong>Sobre mim</strong>
-        <p>
-          Dev em formação, 19 anos, no 3º período de Ciência da Computação na UniALFA. Apaixonado por café, código e
-          boas conversas. Procurando alguém para debugar a vida juntos. 🌚 💻 💚
-        </p>
-      </div>
-      <div className="info-card profile-facts">
-        <p>
-          <Icon icon={briefcaseOutline} /> Estudante de Ciência da Computação
-        </p>
-        <p>
-          <Icon icon={locationOutline} /> Goiânia, Goiás
-        </p>
-        <p>
-          <Icon icon={heartOutline} /> Conhecer pessoas
-        </p>
-      </div>
-      <div className="info-card">
-        <strong>Interesses</strong>
-        <div className="chips">
-          <span>Tecnologia</span>
-          <span>Música</span>
-          <span>Cinema</span>
-          <span>Festivais</span>
-          <span>Cultura local</span>
+      {registeredProfile ? (
+        <>
+          <div className="profile-cover" />
+          <img className="profile-avatar" src={profileImages.antonio} alt="Imagem ilustrativa do perfil" />
+          <div className="profile-intro">
+            <h1>{registeredProfile.name}</h1>
+            <p>
+              {registeredProfile.age} anos · {registeredProfile.city}
+            </p>
+          </div>
+          <div className="info-card">
+            <strong>Sobre seu cadastro</strong>
+            <p>Identidade de gênero: {registeredProfile.gender}</p>
+            <p>Orientação: {registeredProfile.orientation}</p>
+            {registeredProfile.university && <p>Faculdade: {registeredProfile.university}</p>}
+          </div>
+          <div className="info-card">
+            <strong>Preferências de descoberta</strong>
+            <p>
+              Idade: {registeredProfile.ageMin} a {registeredProfile.ageMax} anos
+            </p>
+            <p>
+              Deseja conhecer:{' '}
+              {registeredProfile.lookingFor.length ? registeredProfile.lookingFor.join(', ') : 'todas as pessoas'}
+            </p>
+          </div>
+          <button className="secondary-button premium-button" onClick={() => setShowPremium(true)}>
+            <Icon icon={starOutline} /> Premium
+          </button>
+        </>
+      ) : (
+        <div className="profile-empty">
+          <div className="signup-heart">💚</div>
+          <h1>Seu perfil começa aqui</h1>
+          <p>Crie seu cadastro sem senha e sem fazer login. Seus dados ficam salvos somente neste dispositivo.</p>
+          <button className="primary-button full-button" onClick={() => goTo('signup')}>
+            Criar meu perfil
+          </button>
         </div>
-      </div>
-      <div className="info-card">
-        <strong>Hobbies</strong>
-        <div className="chips">
-          <span>Jogar videogame</span>
-          <span>Ouvir podcast</span>
-          <span>Ler</span>
-          <span>Família</span>
-        </div>
-      </div>
-      <div className="info-card">
-        <strong>Fotos</strong>
-        <div className="profile-photos">
-          <img src={profileImages.antonio} alt="Foto de Antonio" />
-        </div>
-      </div>
-      <div className="profile-buttons">
-        <button className="secondary-button" onClick={() => setProfileEditing(true)}>
-          <Icon icon={pencilOutline} /> Editar perfil
-        </button>
-        <button className="secondary-button premium-button" onClick={() => setShowPremium(true)}>
-          <Icon icon={starOutline} /> Premium
-        </button>
-      </div>
-      <button className="logout-button" onClick={() => goTo('login')}>
-        <Icon icon={logOutOutline} /> Sair
-      </button>
+      )}
       <button className="admin-link" onClick={() => goTo('admin')}>
         <Icon icon={gridOutline} /> Painel administrativo
       </button>
@@ -705,96 +1068,16 @@ const App: React.FC = () => {
     </div>
   );
 
-  const renderLogin = () => (
-    <div className="page auth-page">
-      <div className="auth-brand-icon">
-        <Icon icon={logOutOutline} />
-      </div>
-      <div className="auth-brand">💚 Coração Goiano</div>
-      <h1>Que bom te ver de novo</h1>
-      <p className="auth-subtitle">Seu coração goiano está esperando 🧡</p>
-      <form className="auth-card" onSubmit={loginAccount}>
-        <button
-          className="google-button"
-          type="button"
-          onClick={() => notify('Login com Google não está configurado neste protótipo.')}
-        >
-          <b>G</b> Entrar com Google
-        </button>
-        <div className="or-divider">
-          <span>OU</span>
-        </div>
-        <label>
-          E-mail
-          <span className="input-with-icon">
-            <Icon icon={mailOutline} />
-            <input
-              type="email"
-              placeholder="seu@email.com"
-              value={loginForm.email}
-              onChange={(event) => setLoginForm((current) => ({ ...current, email: event.target.value }))}
-              required
-            />
-          </span>
-        </label>
-        <label>
-          Senha
-          <span className="input-with-icon">
-            <Icon icon={lockClosedOutline} />
-            <input
-              type="password"
-              placeholder="Mínimo de 6 caracteres"
-              value={loginForm.password}
-              onChange={(event) => setLoginForm((current) => ({ ...current, password: event.target.value }))}
-              minLength={6}
-              required
-            />
-          </span>
-        </label>
-        <button
-          type="button"
-          className="forgot-link"
-          onClick={() => notify('A recuperação de senha exige um serviço de autenticação configurado.')}
-        >
-          Esqueceu a senha?
-        </button>
-        <button className="primary-button full-button" type="submit">
-          Entrar
-        </button>
-      </form>
-      <p className="auth-switch">
-        Ainda não tem conta? <button onClick={() => goTo('signup')}>Criar agora</button>
-      </p>
-      <p className="auth-demo-note">
-        Cadastro demonstrativo: as contas ficam somente nesta sessão e são apagadas ao atualizar a página.
-      </p>
-    </div>
-  );
-
   const renderSignup = () => {
-    const stepTitles = [
-      'Você',
-      'Identidade',
-      'Sobre você',
-      'Interesses',
-      'Preferências',
-      'Fotos',
-      'Verificação',
-      'Antecedentes',
-    ];
+    const stepTitles = ['Você', 'Identidade', 'Sobre você', 'Interesses', 'Preferências', 'Fotos'];
     const currentSelected = (key: string) => selectedOptions[key] ?? [];
     const choice = (key: string, value: string) => toggleOption(key, value);
-    const uploadInput = (accept: string, multiple = false, kind: 'photos' | 'documents' = 'documents') => (
+    const uploadInput = (accept: string, multiple = false) => (
       <label className="upload-field">
         <span>
-          <Icon icon={cloudUploadOutline} /> {kind === 'photos' ? 'Adicionar foto' : 'Selecionar arquivo'}
+          <Icon icon={cloudUploadOutline} /> Adicionar foto
         </span>
-        <input
-          type="file"
-          accept={accept}
-          multiple={multiple}
-          onChange={(event) => uploadImages(event.target.files, kind)}
-        />
+        <input type="file" accept={accept} multiple={multiple} onChange={(event) => uploadImages(event.target.files)} />
       </label>
     );
     const renderStep = () => {
@@ -852,31 +1135,8 @@ const App: React.FC = () => {
                   placeholder="Ex.: Setor Bueno"
                 />
               </label>
-              <label>
-                E-mail para entrar
-                <input
-                  type="email"
-                  value={signupForm.email}
-                  onChange={(event) => updateSignupForm('email', event.target.value)}
-                  autoComplete="email"
-                  placeholder="seu@email.com"
-                  required
-                />
-              </label>
-              <label>
-                Senha (mínimo 6 caracteres)
-                <input
-                  type="password"
-                  value={signupForm.password}
-                  onChange={(event) => updateSignupForm('password', event.target.value)}
-                  autoComplete="new-password"
-                  minLength={6}
-                  placeholder="Crie sua senha"
-                  required
-                />
-              </label>
               <p className="muted small">
-                Este protótipo mantém a conta apenas na memória desta sessão. Não use uma senha real.
+                Cadastro demonstrativo, somente para maiores de 18 anos. Não precisa criar senha.
               </p>
             </div>
           );
@@ -887,16 +1147,16 @@ const App: React.FC = () => {
               <ChoiceGrid
                 values={genders}
                 selected={currentSelected('gender')}
-                onSelect={(value) => choice('gender', value)}
+                onSelect={(value) => selectSingleOption('gender', value)}
               />
               <label>Orientação afetivo-sexual</label>
               <ChoiceGrid
                 values={orientations}
                 selected={currentSelected('orientation')}
-                onSelect={(value) => choice('orientation', value)}
+                onSelect={(value) => selectSingleOption('orientation', value)}
               />
               <p className="muted small">
-                Essas informações servem apenas para melhorar as recomendações e respeitar suas preferências.
+                Incluímos diferentes identidades e orientações. Você escolhe o que informar e quem deseja conhecer.
               </p>
             </div>
           );
@@ -912,7 +1172,7 @@ const App: React.FC = () => {
                 onSelect={(value) => choice('education', value)}
               />
               <label>Universidade (opcional)</label>
-              <select defaultValue="">
+              <select value={signupUniversity} onChange={(event) => setSignupUniversity(event.target.value)}>
                 <option value="">Não estudo / prefiro não informar</option>
                 {universities.map((university) => (
                   <option key={university.name}>{university.name}</option>
@@ -964,26 +1224,41 @@ const App: React.FC = () => {
         case 5:
           return (
             <div className="signup-step">
+              <label>Faixa etária de quem deseja conhecer</label>
               <div className="two-fields">
                 <label>
                   Idade mínima
-                  <input type="number" defaultValue="18" min="18" />
+                  <input
+                    type="number"
+                    value={ageRange.min}
+                    min="18"
+                    max={ageRange.max}
+                    onChange={(event) => setAgeRange((current) => ({ ...current, min: Number(event.target.value) }))}
+                  />
                 </label>
                 <label>
                   Idade máxima
-                  <input type="number" defaultValue="60" min="18" />
+                  <input
+                    type="number"
+                    value={ageRange.max}
+                    min={ageRange.min}
+                    max="99"
+                    onChange={(event) => setAgeRange((current) => ({ ...current, max: Number(event.target.value) }))}
+                  />
                 </label>
               </div>
               <label>
-                Distância máxima: 50 km
-                <input type="range" min="5" max="200" defaultValue="50" />
+                Quem deseja conhecer? <small>(pode escolher mais de uma opção)</small>
               </label>
-              <label>Religião preferida</label>
               <ChoiceGrid
-                values={religions}
-                selected={currentSelected('religionPreference')}
-                onSelect={(value) => choice('religionPreference', value)}
+                values={datingPreferences}
+                selected={currentSelected('lookingFor')}
+                onSelect={(value) => choice('lookingFor', value)}
               />
+              <p className="muted small">
+                A identidade e a orientação são informadas pela própria pessoa. As preferências ficam privadas neste
+                protótipo.
+              </p>
             </div>
           );
         case 6:
@@ -1007,7 +1282,7 @@ const App: React.FC = () => {
                         </button>
                       </>
                     ) : index === photoPreviews.length ? (
-                      uploadInput('image/*', true, 'photos')
+                      uploadInput('image/*', true)
                     ) : (
                       <span>
                         <Icon icon={cloudUploadOutline} />
@@ -1019,66 +1294,8 @@ const App: React.FC = () => {
               <small className="muted center">Até 6 fotos · JPG, PNG ou WEBP</small>
             </div>
           );
-        case 7:
-          return (
-            <div className="signup-step verification-step">
-              <div className="signup-heart">🛡️</div>
-              <h2>Verificação de identidade</h2>
-              <p className="muted center">
-                Reduzimos perfis falsos com verificação. Receba o selo{' '}
-                <strong className="green">Identidade Verificada.</strong>
-              </p>
-              <div className="document-card">
-                <strong>Documentos enviados:</strong>
-                {['Documento oficial com foto', 'Selfie para confirmação'].map((item) => (
-                  <React.Fragment key={item}>
-                    <label className="document-upload">
-                      <span>{item}</span>
-                      {uploadInput('image/*')}
-                    </label>
-                  </React.Fragment>
-                ))}
-                <small>
-                  Seus documentos são privados. Outros usuários verão apenas o selo, nunca os arquivos. Em conformidade
-                  com a LGPD.
-                </small>
-              </div>
-              <label className="check-label">
-                <input type="checkbox" defaultChecked /> A verificação é opcional, mas recomendada para mais confiança e
-                alcance.
-              </label>
-            </div>
-          );
         default:
-          return (
-            <div className="signup-step verification-step">
-              <div className="signup-heart">⚖️</div>
-              <h2>Verificação de antecedentes</h2>
-              <p className="muted center">
-                Para um namoro seguro, toda pessoa declara e envia a certidão de antecedentes. Seu perfil só fica
-                visível após aprovação do administrador.
-              </p>
-              <div className="document-card">
-                <label className="check-label">
-                  <input
-                    type="checkbox"
-                    required
-                    checked={backgroundDeclaration}
-                    onChange={(event) => setBackgroundDeclaration(event.target.checked)}
-                  />{' '}
-                  Declaro, sob minha responsabilidade, que não possuo antecedentes criminais e que as informações são
-                  verdadeiras. Falsificar esta declaração pode resultar em banimento.
-                </label>
-                <label className="document-upload">
-                  <span>Certidão de antecedentes (PDF ou imagem)</span>
-                  {uploadInput('.pdf,image/*')}
-                </label>
-                <small>
-                  Sua certidão é privada. Apenas administradores visualizam para aprovação, em conformidade com a LGPD.
-                </small>
-              </div>
-            </div>
-          );
+          return null;
       }
     };
 
@@ -1095,16 +1312,18 @@ const App: React.FC = () => {
             </button>
           )}
           <div className="progress-track">
-            <span style={{ width: `${(signupStep / 8) * 100}%` }} />
+            <span style={{ width: `${(signupStep / stepTitles.length) * 100}%` }} />
           </div>
-          <small>{signupStep}/8</small>
+          <small>
+            {signupStep}/{stepTitles.length}
+          </small>
           <h1>{stepTitles[signupStep - 1]}</h1>
         </header>
         {renderStep()}
         <div className="signup-buttons">
           <button
             className="secondary-button"
-            onClick={() => (signupStep === 1 ? goTo('login') : setSignupStep((step) => Math.max(1, step - 1)))}
+            onClick={() => (signupStep === 1 ? goTo('discover') : setSignupStep((step) => Math.max(1, step - 1)))}
           >
             Voltar
           </button>
@@ -1112,7 +1331,6 @@ const App: React.FC = () => {
             className="primary-button"
             onClick={() => {
               if (signupStep === 1) {
-                const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signupForm.email);
                 const birthday = new Date(`${signupForm.birthday}T00:00:00`);
                 const today = new Date();
                 let age = today.getFullYear() - birthday.getFullYear();
@@ -1120,24 +1338,23 @@ const App: React.FC = () => {
                 if (
                   !signupForm.name.trim() ||
                   !signupForm.birthday ||
-                  age < 18 ||
-                  !validEmail ||
-                  signupForm.password.length < 6
+                  !Number.isFinite(birthday.getTime()) ||
+                  age < 18
                 ) {
-                  notify('Informe nome, idade mínima de 18 anos, e-mail válido e senha de pelo menos 6 caracteres.');
+                  notify('Informe seu nome e confirme que tem pelo menos 18 anos.');
                   return;
                 }
               }
-              if (signupStep === 8) {
-                if (!backgroundDeclaration) {
-                  notify('Marque a declaração de antecedentes para concluir o cadastro.');
-                  return;
-                }
+              if (signupStep === 5 && (ageRange.min < 18 || ageRange.max < ageRange.min || ageRange.max > 99)) {
+                notify('Informe uma faixa etária válida, começando em 18 anos ou mais.');
+                return;
+              }
+              if (signupStep === stepTitles.length) {
                 registerAccount();
-              } else setSignupStep((step) => Math.min(8, step + 1));
+              } else setSignupStep((step) => Math.min(stepTitles.length, step + 1));
             }}
           >
-            {signupStep === 8 ? (
+            {signupStep === stepTitles.length ? (
               '✓ Concluir'
             ) : (
               <>
@@ -1150,13 +1367,15 @@ const App: React.FC = () => {
     );
   };
 
-  const selectedTab = screen === 'signup' || screen === 'login' ? '' : screen;
+  const selectedTab = screen === 'signup' ? '' : screen;
   const renderContent = () => {
     switch (screen) {
       case 'discover':
         return renderDiscover();
       case 'universities':
         return renderUniversities();
+      case 'groups':
+        return renderGroups();
       case 'matches':
         return renderMatches();
       case 'chat':
@@ -1165,8 +1384,6 @@ const App: React.FC = () => {
         return renderProfile();
       case 'admin':
         return renderAdmin();
-      case 'login':
-        return renderLogin();
       case 'signup':
         return renderSignup();
     }
@@ -1175,9 +1392,9 @@ const App: React.FC = () => {
   return (
     <IonApp>
       <div className="app-shell">
-        <main className={`app-panel ${screen === 'login' || screen === 'signup' ? 'auth-panel' : ''}`} key={screen}>
+        <main className={`app-panel ${screen === 'signup' ? 'auth-panel' : ''}`} key={screen}>
           {renderContent()}
-          {screen !== 'login' && screen !== 'signup' && (
+          {screen !== 'signup' && (
             <nav className="bottom-nav" aria-label="Navegação principal">
               <button className={selectedTab === 'discover' ? 'active' : ''} onClick={() => goTo('discover')}>
                 <Icon icon={heartOutline} />
@@ -1186,6 +1403,10 @@ const App: React.FC = () => {
               <button className={selectedTab === 'universities' ? 'active' : ''} onClick={() => goTo('universities')}>
                 <Icon icon={schoolOutline} />
                 <span>Faculdade</span>
+              </button>
+              <button className={selectedTab === 'groups' ? 'active' : ''} onClick={() => goTo('groups')}>
+                <Icon icon={peopleOutline} />
+                <span>Grupos</span>
               </button>
               <button className={selectedTab === 'matches' ? 'active' : ''} onClick={() => goTo('matches')}>
                 <Icon icon={sparklesOutline} />
@@ -1223,34 +1444,6 @@ const App: React.FC = () => {
       {toast && (
         <div className="toast-message" role="status">
           {toast}
-        </div>
-      )}
-      {profileEditing && (
-        <div className="modal-backdrop" onClick={() => setProfileEditing(false)}>
-          <div className="modal-card" onClick={(event) => event.stopPropagation()}>
-            <button className="modal-close" onClick={() => setProfileEditing(false)} aria-label="Fechar">
-              <Icon icon={closeOutline} />
-            </button>
-            <Icon icon={pencilOutline} className="modal-icon" />
-            <h2>Editar perfil</h2>
-            <p>Atualize as informações que aparecem para outras pessoas.</p>
-            <label>
-              Sobre mim
-              <textarea
-                defaultValue="Dev em formação, 19 anos, no 3º período de Ciência da Computação na UniALFA."
-                rows={4}
-              />
-            </label>
-            <button
-              className="primary-button full-button"
-              onClick={() => {
-                setProfileEditing(false);
-                notify('Perfil atualizado!');
-              }}
-            >
-              Salvar alterações
-            </button>
-          </div>
         </div>
       )}
       {showPremium && (
